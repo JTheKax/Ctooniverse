@@ -14,7 +14,7 @@ function renderProgress(catalog,owned){
   if(!sets.has(key))sets.set(key,{category,name,total:0,owned:0});
   const group=sets.get(key);group.total++;if((owned.get(String(item.id))||0)>0)group.owned++;
  }
- const totalOwned=catalog.filter(item=>(owned.get(item.id)||0)>0).length;
+ const totalOwned=catalog.filter(item=>(owned.get(String(item.id))||0)>0).length;
  const percent=catalog.length?Math.round(totalOwned/catalog.length*100):0;
  progressTotal.textContent=totalOwned+' / '+catalog.length+' unique CToons collected ('+percent+'% complete)';
  for(const group of [...sets.values()].sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name))){
@@ -37,7 +37,7 @@ function empty(text,linkText,link){
 function render(item,quantity){
  const card=document.createElement('article');card.className='ctoon-shop-card collection-card';
  const art=document.createElement('div');art.className='ctoon-shop-art';
- const badge=document.createElement('span');badge.className='ctoon-shop-owned is-owned';badge.textContent='Owned ×'+quantity;art.append(badge);
+ const badge=document.createElement('span');badge.className='ctoon-shop-owned is-owned';badge.textContent=quantity?'OWNED ×'+quantity:'UNOWNED';badge.classList.toggle('is-owned',quantity>0);badge.style.background=quantity?'#18733c':'#45454e';badge.style.color='white';art.append(badge);
  const img=document.createElement('img');img.loading='lazy';img.alt=item.name+' artwork';img.src=item.image_path||'ctooniverse-logo.png';img.addEventListener('error',()=>{img.src='ctooniverse-logo.png'},{once:true});art.append(img);
  const details=document.createElement('div');details.className='ctoon-shop-details';
  const name=document.createElement('div');name.className='ctoon-shop-name';name.textContent=item.name;
@@ -48,19 +48,20 @@ function render(item,quantity){
 }
 const tools=document.getElementById('collection-tools'),search=document.getElementById('collection-search'),seriesFilter=document.getElementById('collection-series-filter'),rarityFilter=document.getElementById('collection-rarity-filter'),sort=document.getElementById('collection-sort'),copyFilter=document.getElementById('collection-copy-filter');
 let rows=[];
+copyFilter.replaceChildren(new Option('All CToons','all'),new Option('Owned','owned'),new Option('Unowned','unowned'),new Option('Duplicates','duplicates'),new Option('Single copy','single'));
 const rarityOrder=['Common','Uncommon','Rare','Epic','Legendary'];
 const preview=document.createElement('dialog');preview.className='ctoon-editor-dialog ctoon-preview-dialog';document.body.append(preview);
 function inspect(item,quantity){
  preview.replaceChildren();
  const heading=document.createElement('h2');heading.textContent=item.name;
  const img=document.createElement('img');img.className='ctoon-preview-image';img.src=item.image_path||'ctooniverse-logo.png';img.alt=item.name+' artwork';
- const detail=document.createElement('p');detail.textContent=(item.series||'CTooniverse')+' · '+(item.rarity||'Common')+' · Owned ×'+quantity;
+ const detail=document.createElement('p');detail.textContent=(item.series||'CTooniverse')+' · '+(item.rarity||'Common')+' · '+(quantity?'OWNED ×'+quantity:'UNOWNED');
  const close=document.createElement('button');close.className='button secondary';close.textContent='Close';close.onclick=()=>preview.close();
  preview.append(heading,img,detail,close);preview.showModal();
 }
 function showRows(){
  const query=search.value.trim().toLocaleLowerCase(),series=seriesFilter.value,rarity=rarityFilter.value;
- const visible=rows.filter(({item,quantity})=>(!query||item.name.toLocaleLowerCase().includes(query))&&(!series||item.series===series)&&(!rarity||item.rarity===rarity)&&(copyFilter.value==='all'||(copyFilter.value==='duplicates'?quantity>1:quantity===1)));
+ const visible=rows.filter(({item,quantity})=>(!query||item.name.toLocaleLowerCase().includes(query))&&(!series||item.series===series)&&(!rarity||item.rarity===rarity)&&(copyFilter.value==='all'||(copyFilter.value==='duplicates'?quantity>1:copyFilter.value==='owned'?quantity>0:copyFilter.value==='unowned'?quantity===0:quantity===1)));
  visible.sort((a,b)=>sort.value==='quantity'?b.quantity-a.quantity||a.item.name.localeCompare(b.item.name):sort.value==='rarity'?(rarityOrder.indexOf(a.item.rarity)-rarityOrder.indexOf(b.item.rarity))||a.item.name.localeCompare(b.item.name):sort.value==='name-desc'?b.item.name.localeCompare(a.item.name):a.item.name.localeCompare(b.item.name));
  grid.replaceChildren();
  for(const {item,quantity} of visible){
@@ -68,7 +69,7 @@ function showRows(){
   card.addEventListener('click',()=>inspect(item,quantity));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect(item,quantity)}});
   grid.append(card);
  }
- say('Showing '+visible.length+' of '+rows.length+' owned CToons.');
+ say('Showing '+visible.length+' of '+rows.length+' catalog CToons.');
  if(!visible.length)empty('No CToons match your filters.');
 }
 for(const control of [search,seriesFilter,rarityFilter,sort,copyFilter])control.addEventListener('input',showRows);
@@ -84,11 +85,9 @@ async function load(){
   if(current!==sequence)return;
   const ownedMap=new Map();for(const x of owned){const id=String(x.ctoon_id);ownedMap.set(id,(ownedMap.get(id)||0)+(Number(x.quantity)||0));}
   renderProgress(catalog||[],ownedMap);
-  if(!owned?.length){say('No CToons collected yet. Your set progress is shown above.');empty('Your collection is empty. Visit the Shop to collect your first CToon!','Browse CToons','shop.html#ctoon-store');return}
-  const byId=new Map(catalog.map(item=>[String(item.id),item]));
-  rows=[...ownedMap].map(([id,quantity])=>({item:byId.get(id),quantity})).filter(row=>row.item&&row.quantity>0);
+  rows=catalog.map(item=>({item,quantity:ownedMap.get(String(item.id))||0}));
   const copies=rows.reduce((n,row)=>n+row.quantity,0);
-  unique.textContent=rows.length.toLocaleString();total.textContent=copies.toLocaleString();summary.hidden=false;
+  unique.textContent=rows.filter(row=>row.quantity>0).length.toLocaleString();total.textContent=copies.toLocaleString();summary.hidden=false;
   for(const [control,values] of [[seriesFilter,[...new Set(rows.map(x=>x.item.series).filter(Boolean))]],[rarityFilter,[...new Set(rows.map(x=>x.item.rarity).filter(Boolean))]]]){
    control.replaceChildren(new Option(control===seriesFilter?'All series':'All rarities',''));
    for(const value of values.sort((a,b)=>a.localeCompare(b)))control.add(new Option(value,value));
