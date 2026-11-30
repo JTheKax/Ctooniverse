@@ -32,7 +32,8 @@ async function refresh(){
  }
  if(n!==generation)return;
  const fragment=document.createDocumentFragment();
- for(const item of catalog){
+ const collator=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});catalog.sort((a,b)=>collator.compare(a.series||'Uncategorized',b.series||'Uncategorized')||collator.compare(a.name,b.name));let previous=null;
+ for(const item of catalog){const group=item.series||'Uncategorized';if(group!==previous){const heading=document.createElement('h2');heading.textContent=group;heading.style.cssText='grid-column:1/-1;width:100%;flex-basis:100%;margin:18px 0 4px;color:#f5d77b;font-size:1.3rem';fragment.append(heading);previous=group}
   const card=document.createElement('article');card.className='ctoon-shop-card';
   const art=document.createElement('div');art.className='ctoon-shop-art';
   const badge=document.createElement('span');badge.className='ctoon-shop-owned';const qty=owned.get(String(item.id))||0;
