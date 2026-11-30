@@ -99,7 +99,7 @@
     // One continuous A-Z grid, without separate letter sections.
     if(filtered.length){
       const grid=el("div","ctoons-letter-grid");
-      for(const item of filtered)grid.append(card(item));
+      let previous=null;for(const item of filtered){const group=item.series||'Uncategorized';if(group!==previous){const heading=document.createElement('h2');heading.textContent=group;heading.style.cssText='grid-column:1/-1;width:100%;flex-basis:100%;margin:18px 0 4px;color:#f5d77b;font-size:1.3rem';grid.append(heading);previous=group}grid.append(card(item));}
       results.append(grid);
     }
     if(!filtered.length){
@@ -146,7 +146,7 @@
       }
       all=rows.filter(row=>row && typeof row.name==="string" && row.name.trim())
         .map(row=>({id:row.id,name:row.name.trim(),series:typeof row.series==="string"?row.series:"",rarity:typeof row.rarity==="string"?row.rarity:"",image_path:typeof row.image_path==="string"?row.image_path:""}))
-        .sort((a,b)=>collator.compare(a.name,b.name)||collator.compare(a.series,b.series));
+        .sort((a,b)=>collator.compare(a.series||'Uncategorized',b.series||'Uncategorized')||collator.compare(a.name,b.name));
       populateSubseries();
       render();
     }catch(error){
