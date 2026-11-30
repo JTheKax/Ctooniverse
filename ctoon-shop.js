@@ -19,15 +19,15 @@ const grid=document.getElementById('ctoon-shop-grid');
 let generation=0;
 async function refresh(){
  const n=++generation;if(!grid)return;
- const {data:catalog,error}=await db.from('ctoon_catalog').select('id,name,rarity,price_coins,image_path,series,is_for_sale').eq('is_fusion',false).order('name');
+ const catalog=[];let error=null;for(let offset=0;;offset+=500){const page=await db.from('ctoon_catalog').select('id,name,rarity,price_coins,image_path,series,is_for_sale').eq('is_fusion',false).order('name').order('id').range(offset,offset+499);if(page.error){error=page.error;break}catalog.push(...(page.data||[]));if((page.data||[]).length<500)break}
  if(n!==generation)return;
  if(error){grid.textContent='Unable to load CToons: '+error.message;return}
  if(!catalog?.length){grid.textContent='No CToons have been created yet.';return}
  const {data:{user}}=await db.auth.getUser();
- let owned=new Map(),balance=null;
+ let owned=new Map(),balance=null,ownershipKnown=false;
  if(user){
-  const [collection,wallet]=await Promise.all([db.from('player_ctoons').select('ctoon_id,quantity').eq('user_id',user.id).in('ctoon_id',catalog.map(x=>x.id)),db.from('coin_wallets').select('balance').eq('user_id',user.id).maybeSingle()]);
-  if(!collection.error)owned=new Map((collection.data||[]).map(x=>[x.ctoon_id,Number(x.quantity)||0]));
+  const wallet=await db.from('coin_wallets').select('balance').eq('user_id',user.id).maybeSingle();
+  ownershipKnown=true;for(let offset=0;;offset+=500){const page=await db.from('player_ctoons').select('ctoon_id,quantity').eq('user_id',user.id).order('ctoon_id').range(offset,offset+499);if(page.error){ownershipKnown=false;break}for(const x of page.data||[])owned.set(String(x.ctoon_id),(owned.get(String(x.ctoon_id))||0)+(Number(x.quantity)||0));if((page.data||[]).length<500)break;}
   if(!wallet.error)balance=Number(wallet.data?.balance??0);
  }
  if(n!==generation)return;
@@ -35,8 +35,8 @@ async function refresh(){
  for(const item of catalog){
   const card=document.createElement('article');card.className='ctoon-shop-card';
   const art=document.createElement('div');art.className='ctoon-shop-art';
-  const badge=document.createElement('span');badge.className='ctoon-shop-owned';const qty=owned.get(item.id)||0;
-  badge.textContent=qty?'Owned ×'+qty:!item.is_for_sale?'Sold Out':user?'Need':'Sign in';badge.classList.toggle('is-owned',qty>0);badge.classList.toggle('is-sold-out',!qty&&!item.is_for_sale);
+  const badge=document.createElement('span');badge.className='ctoon-shop-owned';const qty=owned.get(String(item.id))||0;
+  badge.textContent=!user?'Sign in':!ownershipKnown?'Status unavailable':qty>0?'OWNED ×'+qty:'UNOWNED';badge.classList.toggle('is-owned',ownershipKnown&&qty>0);badge.style.background=ownershipKnown&&qty>0?'#18733c':'#45454e';badge.style.color='white';
   const image=document.createElement('img');freezeShopArtwork(image);image.src=ctoonImageUrl(item.image_path)||'ctooniverse-logo.png';image.alt=item.name+' CToon artwork';image.loading='lazy';image.addEventListener('error',()=>{image.src='ctooniverse-logo.png'},{once:true});art.append(badge,image);
   const details=document.createElement('div');details.className='ctoon-shop-details';
   const title=document.createElement('div');title.className='ctoon-shop-name';
@@ -69,4 +69,5 @@ async function refresh(){
 }
 db.auth.onAuthStateChange(()=>setTimeout(refresh,0));
 window.addEventListener('pageshow',refresh);
+window.addEventListener('ctoon-profile-updated',refresh);
 refresh();
