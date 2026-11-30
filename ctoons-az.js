@@ -12,6 +12,10 @@
   // Fusion characters have their own gallery, never a regular CToons subseries.
   const isFusionSeries=name=>/^ctoon\s*fusions?$/i.test(String(name||"").trim());
   let all=[];
+  let owned=new Map(),ownershipStatus='loading',ownershipSequence=0;
+  const ownershipFilter=document.createElement('select');ownershipFilter.setAttribute('aria-label','CToon ownership');for(const [label,value] of [['All CToons','all'],['Owned','owned'],['Unowned','unowned'],['Duplicates','duplicates']])ownershipFilter.add(new Option(label,value));subseries.after(ownershipFilter);ownershipFilter.disabled=true;ownershipFilter.addEventListener('change',render);
+  async function refreshOwnership(db){const seq=++ownershipSequence;ownershipStatus='loading';owned=new Map();ownershipFilter.disabled=true;ownershipFilter.value='all';render();try{const {data:{user},error}=await db.auth.getUser();if(error&&error.name!=='AuthSessionMissingError')throw error;if(seq!==ownershipSequence)return;if(!user){ownershipStatus='guest';render();return}const map=new Map();for(let offset=0;;offset+=500){const {data,error}=await db.from('player_ctoons').select('ctoon_id,quantity').eq('user_id',user.id).order('ctoon_id').range(offset,offset+499);if(error)throw error;if(seq!==ownershipSequence)return;for(const row of data||[])map.set(String(row.ctoon_id),(map.get(String(row.ctoon_id))||0)+(Number(row.quantity)||0));if((data||[]).length<500)break}owned=map;ownershipStatus='ready';ownershipFilter.disabled=false;}catch(e){if(seq!==ownershipSequence)return;ownershipStatus='error'}render();}
+  import('https://esm.sh/@supabase/supabase-js@2.58.0').then(({createClient})=>{const db=createClient('https://hsxdyxdazsdmpucyhqly.supabase.co','sb_publishable_yQ3hOiJcjOu7vDC7vhpEig_osFljQTS');db.auth.onAuthStateChange(()=>setTimeout(()=>refreshOwnership(db),0));window.addEventListener('pageshow',()=>refreshOwnership(db));window.addEventListener('ctoon-profile-updated',()=>refreshOwnership(db));refreshOwnership(db)}).catch(()=>{ownershipStatus='error';render()});
   let availableSubseries=[];
   const clear=node=>node.replaceChildren();
   const el=(tag,cls,text)=>{
@@ -53,6 +57,7 @@
     body.append(el("h3","",item.name));
     if(item.series)body.append(el("small","",item.series));
     if(item.rarity)body.append(el("span","ctoons-rarity",item.rarity));
+    const qty=owned.get(String(item.id))||0;const badge=el('span','ctoons-ownership',ownershipStatus==='ready'?(qty>0?'OWNED ×'+qty:'UNOWNED'):ownershipStatus==='guest'?'Sign in':ownershipStatus==='error'?'Status unavailable':'Checking ownership…');badge.style.cssText='display:block;text-align:center;padding:7px 4px;border-radius:8px;font-weight:700;color:white;background:'+(ownershipStatus==='ready'&&qty>0?'#18733c':'#45454e');body.append(badge);
     article.append(art,body);return article;
   }
   function message(title,detail) {
@@ -86,6 +91,7 @@
     const chosen=subseries.value;
     const filtered=all.filter(item=>
       (!chosen||item.series===chosen) &&
+      (ownershipFilter.value==='all'||(ownershipFilter.value==='owned'?(owned.get(String(item.id))||0)>0:ownershipFilter.value==='duplicates'?(owned.get(String(item.id))||0)>1:!(owned.get(String(item.id))||0))) &&
       (item.name+" "+(item.series||"")).toLocaleLowerCase().includes(q)
     );
     count.textContent=filtered.length+" CToon"+(filtered.length===1?"":"s")+(q||chosen?" found":"");
@@ -105,7 +111,7 @@
   }
   search.addEventListener("input",render);
   subseries.addEventListener("change",render);
-  clearFilters.addEventListener("click",()=>{search.value="";subseries.value="";render();search.focus();});
+  clearFilters.addEventListener("click",()=>{search.value="";subseries.value="";ownershipFilter.value="all";render();search.focus();});
   async function load() {
     const api="https://hsxdyxdazsdmpucyhqly.supabase.co/rest/v1/";
     const seriesEndpoint=api+"ctoon_series?select=name&order=name.asc";
@@ -139,7 +145,7 @@
         }
       }
       all=rows.filter(row=>row && typeof row.name==="string" && row.name.trim())
-        .map(row=>({name:row.name.trim(),series:typeof row.series==="string"?row.series:"",rarity:typeof row.rarity==="string"?row.rarity:"",image_path:typeof row.image_path==="string"?row.image_path:""}))
+        .map(row=>({id:row.id,name:row.name.trim(),series:typeof row.series==="string"?row.series:"",rarity:typeof row.rarity==="string"?row.rarity:"",image_path:typeof row.image_path==="string"?row.image_path:""}))
         .sort((a,b)=>collator.compare(a.name,b.name)||collator.compare(a.series,b.series));
       populateSubseries();
       render();
