@@ -62,9 +62,9 @@ function inspect(item,quantity){
 function showRows(){
  const query=search.value.trim().toLocaleLowerCase(),series=seriesFilter.value,rarity=rarityFilter.value;
  const visible=rows.filter(({item,quantity})=>(!query||item.name.toLocaleLowerCase().includes(query))&&(!series||item.series===series)&&(!rarity||item.rarity===rarity)&&(copyFilter.value==='all'||(copyFilter.value==='duplicates'?quantity>1:copyFilter.value==='owned'?quantity>0:copyFilter.value==='unowned'?quantity===0:quantity===1)));
- visible.sort((a,b)=>sort.value==='quantity'?b.quantity-a.quantity||a.item.name.localeCompare(b.item.name):sort.value==='rarity'?(rarityOrder.indexOf(a.item.rarity)-rarityOrder.indexOf(b.item.rarity))||a.item.name.localeCompare(b.item.name):sort.value==='name-desc'?b.item.name.localeCompare(a.item.name):a.item.name.localeCompare(b.item.name));
+ visible.sort((a,b)=>(a.item.series||'Uncategorized').localeCompare(b.item.series||'Uncategorized',undefined,{numeric:true,sensitivity:'base'})||(sort.value==='quantity'?b.quantity-a.quantity||a.item.name.localeCompare(b.item.name):sort.value==='rarity'?(rarityOrder.indexOf(a.item.rarity)-rarityOrder.indexOf(b.item.rarity))||a.item.name.localeCompare(b.item.name):sort.value==='name-desc'?b.item.name.localeCompare(a.item.name):a.item.name.localeCompare(b.item.name)));
  grid.replaceChildren();
- for(const {item,quantity} of visible){
+ let previous=null;for(const {item,quantity} of visible){const group=item.series||'Uncategorized';if(group!==previous){const heading=document.createElement('h2');heading.textContent=group;heading.style.cssText='grid-column:1/-1;width:100%;flex-basis:100%;margin:18px 0 4px;color:#f5d77b;font-size:1.3rem';grid.append(heading);previous=group}
   const card=render(item,quantity);card.classList.add('ctoon-inspectable');card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','View '+item.name+' details');
   card.addEventListener('click',()=>inspect(item,quantity));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect(item,quantity)}});
   grid.append(card);
