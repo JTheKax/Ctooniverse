@@ -3,7 +3,7 @@
 <head>
 <script data-legacy-render-redirect="cloudflare-20261115">(function(){if(location.hostname==="ctooniverse.onrender.com"){location.replace("https://ctooniverse.jthekax21.workers.dev"+location.pathname+location.search+location.hash);}}());</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111a38">
-<meta name="description" content="CTooniverse Retro Console Arcade: play supported Game Boy, NES, SNES, N64, Sega, PlayStation and PSP games in your browser.">
+<meta name="description" content="CTooniverse Retro Console Arcade: play supported Game Boy, NES, SNES, N64, Sega, PlayStation games in your browser.">
 <title>Retro Console Arcade | CTooniverse</title>
 <link rel="stylesheet" href="styles.css?v=ninja-scroll-20261114-v1">
 <link rel="stylesheet" href="arcade-polish.css?v=neon-phase2-20261112">
@@ -52,10 +52,10 @@
 <option value="gba" selected>Game Boy Advance</option><option value="nds">Nintendo DS</option>
 <option value="nes">Nintendo Entertainment System</option><option value="snes">Super Nintendo</option>
 <option value="n64">Nintendo 64</option><option value="segaMD">Sega Genesis / Mega Drive</option>
-<option value="psx">PlayStation 1</option><option value="psp">PlayStation Portable (PSP)</option>
+<option value="psx">PlayStation 1</option>
 </select></label>
 <label for="emu-file">Your game file (stays in your browser)
-<input type="file" id="emu-file" accept=".gb,.gbc,.gba,.nds,.nes,.sfc,.smc,.n64,.z64,.v64,.md,.gen,.bin,.iso,.cso,.chd,.pbp,.zip" aria-describedby="emu-file-help">
+<input type="file" id="emu-file" accept=".gb,.gbc,.gba,.nds,.nes,.sfc,.smc,.n64,.z64,.v64,.md,.gen,.bin,.iso,.chd,.pbp,.zip" aria-describedby="emu-file-help">
 </label>
 <label for="emu-bios">Optional BIOS (from your own console)
 <input type="file" id="emu-bios" accept=".bin,.rom,.zip,.bios" aria-describedby="emu-bios-help">
@@ -70,7 +70,7 @@
 <p id="emu-status" role="status" aria-live="polite" class="emu-status">Select a game case or choose a local game file, then press Start Game.</p>
 <div class="emu-screen-frame"><div id="game" class="emu-game-container"><div class="emu-idle" aria-hidden="true"><span>🕹️</span><strong>READY PLAYER ONE</strong><small>Select a game to power on the console</small></div></div></div>
 <div class="emu-platform-note" id="emu-nds-help" hidden>🎮 <strong>Nintendo DS:</strong> Use the virtual touch screen for stylus controls. Two-screen emulation may run slowly on phones; desktop Chrome/Edge is recommended for demanding DS titles. Tap the player to enable audio.</div>
-<div class="emu-platform-note" id="emu-psp-help" hidden>🎮 <strong>PSP:</strong> Uses the PPSSPP core with threaded WebAssembly. PSP play requires the site to be served with cross-origin isolation (COOP/COEP headers); if those headers are not enabled, the player will explain what is missing. PSP games are demanding, so desktop or a newer Android device is recommended.</div>
+
 <div class="emu-platform-note">💾 Use the emulator's built-in save/load controls when supported. Modern browser security and storage settings affect persistence; do not rely on the emulator as your only save backup. Gamepads and touch controls depend on the selected core.</div>
 </section>
 <section class="emu-library-panel" aria-labelledby="emu-library-heading">
@@ -89,13 +89,13 @@
 <option value="gb">Game Boy</option><option value="gbc">Game Boy Color</option>
 <option value="nes">NES</option><option value="snes">SNES</option><option value="n64">Nintendo 64</option>
 <option value="segaMD">Sega Genesis</option><option value="psx">PlayStation 1</option><option value="psp">PlayStation Portable (PSP)</option></select></label>
-<label for="emu-owner-file">Game file (up to 50 MB, cloud-hosted)<input id="emu-owner-file" type="file" accept=".gb,.gbc,.gba,.nds,.nes,.sfc,.smc,.n64,.z64,.v64,.md,.gen,.bin,.iso,.cso,.chd,.pbp,.zip"></label>
+<label for="emu-owner-file">Game file (up to 50 MB, cloud-hosted)<input id="emu-owner-file" type="file" accept=".gb,.gbc,.gba,.nds,.nes,.sfc,.smc,.n64,.z64,.v64,.md,.gen,.bin,.iso,.chd,.pbp,.zip"></label>
 </div>
 <div class="emu-owner-actions"><button type="button" class="button primary" id="emu-upload" disabled>⬆ Upload Game</button></div>
 <p class="emu-hint">Uploaded cases can be clicked by the owner to edit title and cover artwork. Use the separate Play button to launch without editing. Cloud uploads currently remain limited to 50 MB by the storage bucket; larger files can be selected locally where supported.</p>
 </section>
 <section class="emu-help-panel" aria-labelledby="emu-help-heading"><h2 id="emu-help-heading">Console Compatibility</h2>
-<p><strong>GB · GBC · GBA · NES · SNES · N64 · Genesis · DS · PS1 · PSP.</strong> Game compatibility varies by core, console, and device. The player runs EmulatorJS stable browser cores in an isolated embedded frame. PSP requires cross-origin isolation and may be too demanding for some phones. Nintendo Switch is not supported by the current browser emulator engine.</p>
+<p><strong>GB · GBC · GBA · NES · SNES · N64 · Genesis · DS · PS1.</strong> Game compatibility varies by core, console, and device. The player runs EmulatorJS stable browser cores in an isolated embedded frame. Nintendo Switch is not supported by the current browser emulator engine.</p>
 <p class="emu-hint">CTooniverse does not supply copyrighted game downloads or BIOS files. Only use or publish content you own or have permission to use. <a href="https://emulatorjs.org/docs/systems/" target="_blank" rel="noopener noreferrer">EmulatorJS supported systems and documentation</a>.</p>
 </section>
 </main>
