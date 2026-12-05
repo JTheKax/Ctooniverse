@@ -19,8 +19,8 @@ function idleScreen(){
  idle.append(icon,heading,help);host.replaceChildren(idle);
 }
 
-const cores={nes:'nes',snes:'snes',gb:'gb',gba:'gba',gbc:'gbc',n64:'n64',segaMD:'segaMD',nds:'nds',psx:'psx',psp:'psp'};
-const ext={nes:['nes','zip'],snes:['sfc','smc','zip'],gb:['gb','zip'],gba:['gba','zip'],gbc:['gbc','zip'],n64:['n64','z64','v64','zip'],segaMD:['md','gen','bin','zip'],nds:['nds','zip'],psx:['chd','pbp','iso','zip'],psp:['iso','cso','chd','pbp','zip']};
+const cores={nes:'nes',snes:'snes',gb:'gb',gba:'gba',gbc:'gbc',n64:'n64',segaMD:'segaMD',nds:'nds',psx:'psx'};
+const ext={nes:['nes','zip'],snes:['sfc','smc','zip'],gb:['gb','zip'],gba:['gba','zip'],gbc:['gbc','zip'],n64:['n64','z64','v64','zip'],segaMD:['md','gen','bin','zip'],nds:['nds','zip'],psx:['chd','pbp','iso','zip']};
 function stopGame(){
  launchRequestId++;
  if(loadTimer){clearTimeout(loadTimer);loadTimer=null}
@@ -57,7 +57,7 @@ function launchGame(){
  frame.addEventListener('load',()=>{if(activeFrame===frame){frame.focus({preventScroll:true});}});
  frame.addEventListener('pointerdown',()=>{if(activeFrame===frame)frame.focus({preventScroll:true});});
  // Isolate each EmulatorJS instance so switching never reuses its global state.
- const config={EJS_player:'#game',EJS_core:cores[core],EJS_gameUrl:currentUrl,EJS_gameName:(selectedGame?.title||rom?.name||'game').replace(/\.[^.]+$/,''),EJS_biosUrl:currentBiosUrl||undefined,EJS_pathtodata:'https://cdn.emulatorjs.org/stable/data/',EJS_threads:core==='psp',EJS_startOnLoaded:true,EJS_VirtualGamepadSettings:{enabled:true,opacity:0.75},EJS_color:'#8057e7',EJS_Buttons:{playPause:true,restart:true,mute:true,settings:true,fullscreen:true,saveState:true,loadState:true},EJS_startButtonName:'Play'};
+ const config={EJS_player:'#game',EJS_core:cores[core],EJS_gameUrl:currentUrl,EJS_gameName:(selectedGame?.title||rom?.name||'game').replace(/\.[^.]+$/,''),EJS_biosUrl:currentBiosUrl||undefined,EJS_pathtodata:'https://cdn.emulatorjs.org/stable/data/',EJS_startOnLoaded:true,EJS_VirtualGamepadSettings:{enabled:true,opacity:0.75},EJS_color:'#8057e7',EJS_Buttons:{playPause:true,restart:true,mute:true,settings:true,fullscreen:true,saveState:true,loadState:true},EJS_startButtonName:'Play'};
  const serialized=JSON.stringify(config).replace(/</g,'\\u003c');
  frame.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body style="margin:0;background:#030712;overflow:hidden"><div id="game" style="height:100dvh;width:100%;touch-action:auto"></div><script>Object.assign(window,'+serialized+');<\/script><script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script></body></html>';
  $('game').replaceChildren(frame);
@@ -95,7 +95,7 @@ async function loadCases(){
  if(error){host.textContent='Could not load game library: '+error.message;return}
  host.replaceChildren();
  if(!data?.length){
-  const consoles=[['Game Boy','gb'],['Game Boy Advance','gba'],['Game Boy Color','gbc'],['Nintendo 64','n64'],['Nintendo DS','nds'],['PlayStation 1','psx'],['PlayStation Portable','psp'],['Nintendo Entertainment System','nes'],['Sega Genesis / Mega Drive','segaMD'],['Super Nintendo','snes']];
+  const consoles=[['Game Boy','gb'],['Game Boy Advance','gba'],['Game Boy Color','gbc'],['Nintendo 64','n64'],['Nintendo DS','nds'],['PlayStation 1','psx'],['Nintendo Entertainment System','nes'],['Sega Genesis / Mega Drive','segaMD'],['Super Nintendo','snes']];
   const grid=document.createElement('div');grid.className='emu-case-grid';
   for(const [name,code] of consoles){
     const item=document.createElement('div');item.className='emu-case emu-case-placeholder emu-system-'+code;
@@ -108,7 +108,7 @@ async function loadCases(){
   }
   host.append(grid);return
  }
- const consoleNames={gb:'Game Boy',gba:'Game Boy Advance',gbc:'Game Boy Color',n64:'Nintendo 64',nds:'Nintendo DS',nes:'Nintendo Entertainment System',psx:'PlayStation 1',psp:'PlayStation Portable',segaMD:'Sega Genesis / Mega Drive',snes:'Super Nintendo'};
+ const consoleNames={gb:'Game Boy',gba:'Game Boy Advance',gbc:'Game Boy Color',n64:'Nintendo 64',nds:'Nintendo DS',nes:'Nintendo Entertainment System',psx:'PlayStation 1',segaMD:'Sega Genesis / Mega Drive',snes:'Super Nintendo'};
  const sections=new Map();
  for(const [code,name] of Object.entries(consoleNames)){
   if(!data.some(game=>game.console===code))continue;
