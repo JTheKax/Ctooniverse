@@ -39,7 +39,8 @@ function launchGame(){
  if(!rom&&!selectedGame){status.textContent='Choose a game case or local file first.';return}
  const suffix=(rom?.name||selectedGame?.storage_path||'').split('?')[0].split('.').pop().toLowerCase();
  if(selectedGame&&!selectedGame.storage_path){setStatus('This game case has no playable file attached. Contact the site owner.',true);return}
- if(selectedGame&&selectedGame.console!==core){setStatus('The selected case uses a different console. Select the matching console.',true);return}\n if(core==='psp'&&!window.crossOriginIsolated){setStatus('PSP emulation needs cross-origin isolation. The site must send Cross-Origin-Opener-Policy: same-origin and Cross-Origin-Embedder-Policy: require-corp on this page. Other consoles are unaffected.',true);return}
+ if(selectedGame&&selectedGame.console!==core){setStatus('The selected case uses a different console. Select the matching console.',true);return}
+ if(core==='psp'&&!window.crossOriginIsolated){setStatus('PSP emulation needs cross-origin isolation. The site must send Cross-Origin-Opener-Policy: same-origin and Cross-Origin-Embedder-Policy: require-corp on this page. Other consoles are unaffected.',true);return}
  if(!ext[core]?.includes(suffix)){setStatus('This file type does not match the selected console.',true);return}
  if(rom&&rom.size>(core==='psx'?1024:128)*1024*1024){setStatus('Game file is too large for this console. Try a smaller file or a desktop browser.',true);return}
  const bios=biosFile?.files?.[0];
