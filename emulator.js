@@ -113,13 +113,19 @@ async function loadCases(){
   host.append(grid);return
  }
  const consoleNames={gb:'Game Boy',gba:'Game Boy Advance',gbc:'Game Boy Color',n64:'Nintendo 64',nds:'Nintendo DS',nes:'Nintendo Entertainment System',psx:'PlayStation 1',segaMD:'Sega Genesis / Mega Drive',snes:'Super Nintendo'};
- const sections=new Map();
+ const sections=new Map(),grids=new Map();
  for(const [code,name] of Object.entries(consoleNames)){
   if(!data.some(game=>game.console===code))continue;
   const section=document.createElement('section');section.className='emu-console-section';section.dataset.console=code;
   const heading=document.createElement('h3');heading.textContent=name;heading.style.cssText='margin:1.5rem 0 .75rem;color:#a9eaff';
-  const grid=document.createElement('div');grid.className='emu-case-grid';section.append(heading,grid);host.append(section);sections.set(code,grid);
+  const grid=document.createElement('div');grid.className='emu-case-grid';section.append(heading,grid);host.append(section);sections.set(code,grid);grids.set(code,document.createDocumentFragment());
  }
+ // Defer off-screen cover requests; mobile browsers only fetch artwork near the viewport.
+ const coverObserver='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+  for(const entry of entries){if(!entry.isIntersecting)continue;const img=entry.target,src=img.dataset.src;
+   if(src){img.src=src;delete img.dataset.src;}coverObserver.unobserve(img);
+  }
+ },{rootMargin:'450px 0px'}):null;
  for(const game of data){
   const grid=sections.get(game.console);if(!grid)continue;
   const wrapper=document.createElement('div');wrapper.className='emu-case-wrap emu-system-'+game.console;
@@ -132,7 +138,8 @@ async function loadCases(){
   const imageUrl=game.cover_path?db.storage.from('emulator-covers').getPublicUrl(game.cover_path).data.publicUrl:'images/emulator-covers/'+slug+'.png';
   image.addEventListener('load',()=>{cover.classList.add('has-cover-art');art.hidden=true;image.hidden=false;});
   image.addEventListener('error',()=>{image.hidden=true;cover.classList.remove('has-cover-art');art.hidden=false});
-  image.src=imageUrl;
+  image.dataset.src=imageUrl;
+  if(coverObserver)coverObserver.observe(image);else image.src=imageUrl;
   cover.append(image);
   const coverTitle=document.createElement('span');coverTitle.className='emu-case-cover-title';coverTitle.textContent=game.title;
   const title=document.createElement('span');title.className='emu-case-name';title.textContent=game.title;
@@ -141,7 +148,7 @@ async function loadCases(){
    launchRequestId++;
    if(started)stopGame();selectedGame=game;file.value='';consoleSelect.value=game.console;
    host.querySelectorAll('.emu-case').forEach(el=>el.classList.remove('selected'));caseEl.classList.add('selected');
-   status.textContent=game.title+' selected. Press Start Game to play.';
+   status.textContent=game.title+' selected. Press Start Game when ready.';
    $('emu-screen').scrollIntoView({behavior:'auto',block:'start'});
   });
   const play=document.createElement('button');
@@ -150,8 +157,10 @@ async function loadCases(){
   play.addEventListener('click',()=>{
     window.ctoonPlayGameCase(game.id).catch(error=>setStatus('Unable to launch game: '+error.message,true));
   });
-  wrapper.append(caseEl,play);grid.append(wrapper)
+  wrapper.append(caseEl,play);grids.get(game.console).append(wrapper);
  }
+ // One DOM insertion per console shelf avoids repeated layout/recalculation during startup.
+ for(const [code,fragment] of grids){const grid=sections.get(code);if(grid)grid.append(fragment)}
 }
 window.ctoonPlayGameCase=async gameId=>{
  if(started)stopGame();
