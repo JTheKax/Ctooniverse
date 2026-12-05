@@ -62,7 +62,7 @@ function launchGame(){
  frame.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body style="margin:0;background:#030712;overflow:hidden"><div id="game" style="height:100dvh;width:100%;touch-action:auto"></div><script>Object.assign(window,'+serialized+');<\/script><script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script></body></html>';
  $('game').replaceChildren(frame);
  frame.addEventListener('error',()=>{if(started&&activeFrame===frame)setStatus('The emulator frame failed to load. Try again or choose another game.',true)});
- $('emu-screen').classList.toggle('nds-active',core==='nds');const help=$('emu-nds-help');if(help)help.hidden=core!=='nds';const pspHelp=$('emu-psp-help');if(pspHelp)pspHelp.hidden=core!=='psp';
+ $('emu-screen').classList.toggle('nds-active',core==='nds');const help=$('emu-nds-help');if(help)help.hidden=core!=='nds';
  setStatus(core==='nds'?'Loading Nintendo DS… Touch the bottom screen to use the stylus. Tap inside the player to enable audio.':'Loading '+(selectedGame?.title||rom?.name||'game')+'… Use Stop Game to switch games.');
  loadTimer=setTimeout(()=>{
   if(started)setStatus('Still loading. Larger Nintendo DS, Nintendo 64 and PlayStation games can take time or require more memory. If the player stays blank, try a different file/core or a desktop browser.');
