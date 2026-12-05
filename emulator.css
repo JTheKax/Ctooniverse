@@ -186,18 +186,13 @@ html body.emu-page{
 
 
 /* Mobile performance: keep off-screen shelves cheap to paint and reduce GPU-heavy effects. */
-.emu-console-section{
- content-visibility:auto;
- contain-intrinsic-size:auto 560px;
-}
-.emu-case-wrap{content-visibility:auto;contain-intrinsic-size:auto 330px}
+.emu-case-wrap{content-visibility:auto;contain-intrinsic-size:auto 390px}
 .emu-case-image{display:block;object-fit:contain}
 @media(max-width:640px){
  html body.emu-page{
   background-attachment:scroll!important;
   background-position:center top;
  }
- .emu-console-section{contain-intrinsic-size:auto 480px}
  .emu-case{box-shadow:0 2px 6px #0007}
  .emu-case.selected{box-shadow:0 0 0 1px #c2effc,0 0 8px #3ae5ff55}
  .emu-case-play:hover:not(:disabled){filter:none}
