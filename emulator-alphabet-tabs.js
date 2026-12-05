@@ -2,7 +2,7 @@
 (()=>{
  const host=document.getElementById('emu-library'),tabs=document.getElementById('emu-letter-tabs'),consoleTabs=document.getElementById('emu-console-tabs');if(!host||!tabs||!consoleTabs)return;
  const letters=['All',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];let active='All',consoleActive='gba';
- const consoles=[['gb','Game Boy'],['gba','Game Boy Advance'],['gbc','Game Boy Color'],['n64','Nintendo 64'],['nds','Nintendo DS'],['nes','NES'],['psx','PlayStation 1'],['segaMD','Sega Genesis'],['snes','SNES']];
+ const consoles=[['gb','Game Boy'],['gba','Game Boy Advance'],['gbc','Game Boy Color'],['n64','Nintendo 64'],['nds','Nintendo DS'],['nes','NES'],['psx','PlayStation 1'],['psp','PlayStation Portable'],['segaMD','Sega Genesis'],['snes','SNES']];
  const cards=()=>[...host.querySelectorAll('.emu-case[data-game-id]')];
  const initial=card=>{const title=card.querySelector('.emu-case-name')?.textContent?.trim()||'';return /^[A-Z]/i.test(title)?title[0].toUpperCase():'#'};
  const consoleOf=card=>consoles.find(([id])=>card.classList.contains('emu-system-'+id))?.[0];
