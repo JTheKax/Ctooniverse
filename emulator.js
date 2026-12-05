@@ -24,8 +24,13 @@ const ext={nes:['nes','zip'],snes:['sfc','smc','zip'],gb:['gb','zip'],gba:['gba'
 function stopGame(){
  launchRequestId++;
  if(loadTimer){clearTimeout(loadTimer);loadTimer=null}
+ if(activeFrame){
+  // Explicitly unload the emulator document before dropping the iframe to release mobile memory.
+  activeFrame.src='about:blank';
+  activeFrame.remove();
+  activeFrame=null;
+ }
  idleScreen();
- activeFrame=null;
  clearUrl(currentUrl);clearUrl(currentBiosUrl);
  currentUrl=null;currentBiosUrl=null;started=false;start.textContent='▶ Start Game';start.disabled=false;
  file.disabled=false;consoleSelect.disabled=false;if(biosFile)biosFile.disabled=false;
@@ -122,7 +127,7 @@ async function loadCases(){
   const cover=document.createElement('span');cover.className='emu-case-cover';
   const spine=document.createElement('span');spine.className='emu-case-spine';spine.textContent=game.console==='gba'?'':game.console.toUpperCase();
   const art=document.createElement('span');art.className='emu-case-art';art.textContent='🎮';
-  const image=document.createElement('img');image.className='emu-case-image';image.alt=game.title+' cover art';image.loading='lazy';
+  const image=document.createElement('img');image.className='emu-case-image';image.alt=game.title+' cover art';image.loading='lazy';image.decoding='async';image.fetchPriority='low';image.width=182;image.height=282;
   const slug=game.title.toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const imageUrl=game.cover_path?db.storage.from('emulator-covers').getPublicUrl(game.cover_path).data.publicUrl:'images/emulator-covers/'+slug+'.png';
   image.addEventListener('load',()=>{cover.classList.add('has-cover-art');art.hidden=true;image.hidden=false;});
@@ -137,7 +142,7 @@ async function loadCases(){
    if(started)stopGame();selectedGame=game;file.value='';consoleSelect.value=game.console;
    host.querySelectorAll('.emu-case').forEach(el=>el.classList.remove('selected'));caseEl.classList.add('selected');
    status.textContent=game.title+' selected. Press Start Game to play.';
-   $('emu-screen').scrollIntoView({behavior:'smooth',block:'start'});
+   $('emu-screen').scrollIntoView({behavior:'auto',block:'start'});
   });
   const play=document.createElement('button');
   play.className='emu-case-play';play.type='button';
