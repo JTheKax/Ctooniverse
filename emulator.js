@@ -61,9 +61,9 @@ function launchGame(){
  frame.addEventListener('load',()=>{if(activeFrame===frame){frame.focus({preventScroll:true});}});
  frame.addEventListener('pointerdown',()=>{if(activeFrame===frame)frame.focus({preventScroll:true});});
  // Isolate each EmulatorJS instance so switching never reuses its global state.
- const config={EJS_player:'#game',EJS_core:cores[core],EJS_gameUrl:currentUrl,EJS_gameName:(selectedGame?.title||rom?.name||'game').replace(/\.[^.]+$/,''),EJS_biosUrl:currentBiosUrl||undefined,EJS_pathtodata:'https://cdn.emulatorjs.org/stable/data/',EJS_startOnLoaded:true,EJS_VirtualGamepadSettings:{enabled:true,opacity:0.75},EJS_color:'#8057e7',EJS_Buttons:{playPause:true,restart:true,mute:true,settings:true,fullscreen:true,saveState:true,loadState:true},EJS_startButtonName:'Play'};
+ const config={EJS_player:'#game',EJS_core:cores[core],EJS_gameUrl:currentUrl,EJS_gameName:(selectedGame?.title||rom?.name||'game').replace(/\.[^.]+$/,''),EJS_biosUrl:currentBiosUrl||undefined,EJS_pathtodata:'https://cdn.emulatorjs.org/stable/data/',EJS_startOnLoaded:true,EJS_threads:false,EJS_cacheConfig:{enabled:true,cacheMaxSizeMB:512,cacheMaxAgeMins:7200},EJS_VirtualGamepadSettings:{enabled:true,opacity:0.75},EJS_color:'#8057e7',EJS_Buttons:{playPause:true,restart:true,mute:true,settings:true,fullscreen:true,saveState:true,loadState:true},EJS_startButtonName:'Play'};
  const serialized=JSON.stringify(config).replace(/</g,'\\u003c');
- frame.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body style="margin:0;background:#030712;overflow:hidden"><div id="game" style="height:100dvh;width:100%;touch-action:auto"></div><script>Object.assign(window,'+serialized+');<\/script><script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script></body></html>';
+ frame.srcdoc='<!doctype html><html style="width:100%;height:100%;overflow:hidden"><head><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body style="margin:0;padding:0;width:100%;height:100%;background:#030712;overflow:hidden"><div id="game" style="position:relative;height:100%;width:100%;overflow:hidden;touch-action:auto"></div><script>Object.assign(window,'+serialized+');<\/script><script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script></body></html>';
  $('game').replaceChildren(frame);
  frame.addEventListener('error',()=>{if(started&&activeFrame===frame)setStatus('The emulator frame failed to load. Try again or choose another game.',true)});
  $('emu-screen').classList.toggle('nds-active',core==='nds');const help=$('emu-nds-help');if(help)help.hidden=core!=='nds';
@@ -162,7 +162,7 @@ window.ctoonPlayGameCase=async gameId=>{
  if(!game.storage_path||!cores[game.console]){setStatus('This game case has no supported playable file attached.',true);return false}
  selectedGame=game;file.value='';consoleSelect.value=game.console;
  document.querySelectorAll('.emu-case').forEach(el=>el.classList.toggle('selected',el.dataset.gameId===String(game.id)));
- $('emu-screen').scrollIntoView({behavior:'smooth',block:'start'});
+ $('emu-screen').scrollIntoView({behavior:'auto',block:'start'});
  start.click();
  return true;
 };
