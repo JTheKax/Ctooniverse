@@ -4,7 +4,9 @@ const db=createClient('https://hsxdyxdazsdmpucyhqly.supabase.co','sb_publishable
 const el=id=>document.getElementById(id);
 const form=el('ctoon-maker-form'),status=el('ctoon-maker-status'),holder=el('ctoon-maker-existing'),preview=el('ctoon-maker-preview');
 const fields={name:el('ctoon-maker-title'),parent_series:el('ctoon-maker-set'),series:el('ctoon-maker-series'),image_path:el('ctoon-maker-image'),rarity:el('ctoon-maker-rarity'),price_coins:el('ctoon-maker-price'),sold_out:el('ctoon-maker-sold-out')};
-let authorized=false,rows=[],seriesRows=[],editingId=null,requestId=0,priceManuallyChanged=false;\nconst automaticPrices={Common:100,Uncommon:250,Rare:500,Epic:1000,Legendary:2500,Mythic:5000};\nfunction applyAutomaticPrice(){if(priceManuallyChanged)return;fields.price_coins.value=String(automaticPrices[fields.rarity.value]??100);}
+let authorized=false,rows=[],seriesRows=[],editingId=null,requestId=0,priceManuallyChanged=false;
+const automaticPrices={Common:100,Uncommon:250,Rare:500,Epic:1000,Legendary:2500,Mythic:5000};
+function applyAutomaticPrice(){if(priceManuallyChanged)return;fields.price_coins.value=String(automaticPrices[fields.rarity.value]??100);}
 const say=message=>{status.textContent=message};
 const deleteButton=el('ctoon-maker-delete');
 function syncDeleteButton(){deleteButton.hidden=!authorized||editingId===null;deleteButton.disabled=!authorized||editingId===null;}
@@ -104,7 +106,9 @@ deleteButton.addEventListener('click',async()=>{
 el('ctoon-maker-new').addEventListener('click',reset);
 el('ctoon-maker-reload').addEventListener('click',load);
 el('ctoon-maker-search').addEventListener('input',render);
-fields.image_path.addEventListener('change',showPreview);\nfields.rarity.addEventListener('change',applyAutomaticPrice);\nfields.price_coins.addEventListener('input',()=>{priceManuallyChanged=true;});
+fields.image_path.addEventListener('change',showPreview);
+fields.rarity.addEventListener('change',applyAutomaticPrice);
+fields.price_coins.addEventListener('input',()=>{priceManuallyChanged=true;});
 el('ctoon-maker-export').addEventListener('click',()=>{
  if(!authorized)return;
  const blob=new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
